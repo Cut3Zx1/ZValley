@@ -131,28 +131,7 @@ public class EnemyManager : MonoBehaviour
     
     void OnGUI()
     {
-        if (!showDebugInfo) return;
-        
-        GUILayout.BeginArea(new Rect(10, 10, 300, 200));
-        GUILayout.Label("=== ENEMY SYSTEM DEBUG ===");
-        GUILayout.Label($"Active Enemies: {allEnemies.Count}");
-        GUILayout.Label($"Total Spawned: {totalEnemiesSpawned}");
-        GUILayout.Label($"Total Killed: {totalEnemiesKilled}");
-        GUILayout.Label($"Spawners: {spawners.Length}");
-        GUILayout.Space(10);
-        GUILayout.Label($"Press {forceSpawnKey} to force spawn");
-        GUILayout.Label($"Press {killAllEnemiesKey} to kill all enemies");
-        
-        if (GUILayout.Button("Force Spawn Enemy"))
-        {
-            ForceSpawnEnemy();
-        }
-        
-        if (GUILayout.Button("Kill All Enemies"))
-        {
-            KillAllEnemies();
-        }
-        
-        GUILayout.EndArea();
+        // Disable to prevent screen position errors
+        return;
     }
 }

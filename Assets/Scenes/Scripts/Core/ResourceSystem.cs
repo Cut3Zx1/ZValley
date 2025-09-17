@@ -49,6 +49,8 @@ public class ResourceSystem : MonoBehaviour
         var i = Index(t);
         if (i < 0) stock.Add(new Entry { type = t, amount = v });
         else stock[i].amount += v;
+        
+        Debug.Log($"[ResourceSystem] Added {v} {t.id}. New total: {stock[i >= 0 ? i : stock.Count - 1].amount}");
         OnChanged?.Invoke();
     }
 

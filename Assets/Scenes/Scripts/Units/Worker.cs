@@ -4,52 +4,85 @@ using System.Collections;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Worker : MonoBehaviour
 {
+    [Header("Worker Settings")]
     public float moveSpeed = 4f;
     public int carryCap = 10;
+    public bool workAtNight = false; // default: nghỉ ban đêm
 
     Rigidbody2D rb;
     ResourceNode target;
     int carrying = 0;
     Vector2 goal;
     bool gathering = false;
+    bool isNightTime = false;
 
-    // lưu loại resource mà worker đang mang
     ResourceTypeSO carryingType;
 
-    void Awake() { rb = GetComponent<Rigidbody2D>(); }
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
 
     void Start()
     {
         goal = transform.position;
-        FindNewTarget();
 
-        // Khi spawn, tính vào dân số + biến thành worker
-        if (PeopleSystem.I != null)
+        if (DayNightCycle.I != null)
         {
-            if (PeopleSystem.I.TryBirthOne()) // tăng Population + Idle
-            {
-                PeopleSystem.I.RegisterWorker(); // chuyển 1 Idle thành Worker
-                Debug.Log("Worker registered in PeopleSystem");
-            }
-            else
-            {
-                Debug.LogWarning("Không thể thêm Worker, đã full dân số!");
-            }
+            isNightTime = DayNightCycle.I.isNight;
+            DayNightCycle.I.OnDayStart += OnDayStarted;
+            DayNightCycle.I.OnNightStart += OnNightStarted;
         }
+
+        if (!isNightTime || workAtNight)
+            FindNewTarget();
     }
 
     void OnDestroy()
     {
-        // Khi chết hoặc bị xóa, trả lại slot Idle
-        if (PeopleSystem.I != null)
+        if (DayNightCycle.I != null)
         {
-            PeopleSystem.I.UnregisterWorker(died: false);
+            DayNightCycle.I.OnDayStart -= OnDayStarted;
+            DayNightCycle.I.OnNightStart -= OnNightStarted;
+        }
+    }
+
+    void OnDayStarted()
+    {
+        isNightTime = false;
+
+        // Worker ra khỏi nhà
+        if (NightShelter.I != null && NightShelter.I.mainHouse != null)
+        {
+            House h = NightShelter.I.mainHouse.GetComponent<House>();
+            if (h != null && h.doorPoint != null)
+                transform.position = h.doorPoint.position;
+            else
+                transform.position = NightShelter.I.mainHouse.position;
+        }
+
+        gameObject.SetActive(true);
+        FindNewTarget();
+    }
+
+    void OnNightStarted()
+    {
+        isNightTime = true;
+
+        if (!workAtNight)
+        {
+            // Worker bị đưa vào nhà và disable ở NightShelter
+            if (NightShelter.I != null && NightShelter.I.mainHouse != null)
+            {
+                transform.position = NightShelter.I.mainHouse.position;
+            }
+            gameObject.SetActive(false);
         }
     }
 
     void FixedUpdate()
     {
-        if (!rb) return;
+        if (!rb || isNightTime && !workAtNight) return;
 
         Vector2 pos = rb.position;
         float arriveDist = 0.2f;
@@ -65,21 +98,21 @@ public class Worker : MonoBehaviour
             }
         }
 
-        // bắt đầu hái (chỉ 1 coroutine)
+        // tới node resource
         if (!gathering && target != null &&
             Vector2.Distance(pos, (Vector2)target.transform.position) <= (target.radius + 0.05f))
         {
             StartCoroutine(GatherRoutine());
         }
 
-        // đã về kho
+        // tới warehouse
         if (!gathering && target == null &&
             Warehouse.I != null && Warehouse.I.dropPoint != null &&
             Vector2.Distance(pos, (Vector2)Warehouse.I.dropPoint.position) <= arriveDist)
         {
             if (carrying > 0 && carryingType != null)
             {
-                ResourceSystem.I.Add(carryingType, carrying); // chỉ cộng khi về kho
+                ResourceSystem.I.Add(carryingType, carrying);
             }
             carrying = 0;
             carryingType = null;
@@ -92,7 +125,8 @@ public class Worker : MonoBehaviour
     {
         if (gathering) yield break;
         gathering = true;
-        if (rb) rb.linearVelocity = Vector2.zero;   // dừng khi hái
+
+        if (rb) rb.linearVelocity = Vector2.zero;
 
         while (target != null &&
                target.isActiveAndEnabled &&
@@ -100,19 +134,20 @@ public class Worker : MonoBehaviour
                carrying < carryCap)
         {
             yield return new WaitForSeconds(1f);
+
             if (target == null || !target.isActiveAndEnabled) break;
 
             int got = target.GatherOneSecond();
             if (got > 0)
             {
                 carrying += got;
-                carryingType = target.resourceType; // nhớ loại resource đang mang
+                carryingType = target.resourceType;
             }
         }
 
         target = null;
-        GoHome(); // luôn set goal về kho
         gathering = false;
+        GoHome();
     }
 
     void GoHome()
@@ -120,7 +155,7 @@ public class Worker : MonoBehaviour
         if (Warehouse.I != null && Warehouse.I.dropPoint != null)
             goal = Warehouse.I.dropPoint.position;
         else
-            goal = transform.position; // không cho chạy về (0,0)
+            goal = transform.position;
     }
 
     void FindNewTarget()
@@ -128,7 +163,8 @@ public class Worker : MonoBehaviour
         if (gathering) return;
 
         var nodes = GameObject.FindObjectsOfType<ResourceNode>();
-        float best = float.MaxValue; ResourceNode pick = null;
+        float best = float.MaxValue;
+        ResourceNode pick = null;
         foreach (var n in nodes)
         {
             if (n == null || !n.isActiveAndEnabled || n.Depleted) continue;
@@ -138,4 +174,17 @@ public class Worker : MonoBehaviour
         if (pick != null) { target = pick; goal = target.transform.position; }
         else { GoHome(); }
     }
+    public void ResetForNewDay()
+    {
+        gathering = false;
+        target = null;
+        carrying = 0;
+        carryingType = null;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+
+        // Tìm target mới để làm
+        FindNewTarget();
+    }
+
 }

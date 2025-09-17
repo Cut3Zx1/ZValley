@@ -174,7 +174,7 @@ public class BuildingPlacer : MonoBehaviour
 
     void OnGUI()
     {
-        if (!active) return;
-        GUI.Label(new Rect(10, 20, 800, 22), $"Inside:{inside}  Blocked:{blocked}  CanPay:{canPay}  Size:{ghostSize}");
+        // Disable to prevent screen position errors
+        return;
     }
 }

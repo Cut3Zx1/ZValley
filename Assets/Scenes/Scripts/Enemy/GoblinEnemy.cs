@@ -8,37 +8,28 @@ public class GoblinEnemy : BaseEnemy
 
     protected override void Awake()
     {
-        base.Awake();
-        
-        // Goblin stats
+        // Set goblin stats before calling base
         maxHealth = 30;
         moveSpeed = 2.5f;
-        detectionRange = 4f;
         attackRange = 1.2f;
-        attackDamage = 15;
+        attackDamage = 15; // Use attackDamage from BaseEnemy
         attackCooldown = 1.5f;
-        patrolRadius = 4f;
         
-        currentHealth = maxHealth;
+        base.Awake();
     }
-
+    
     protected override void PerformAttack()
     {
-        if (target == null) return;
-
-        Worker worker = target.GetComponent<Worker>();
-        if (worker != null)
+        if (target == null || !target.IsAlive) return;
+        
+        // Goblin có thể ăn cắp tài nguyên trước khi tấn công
+        if (canStealResources && ResourceSystem.I != null)
         {
-            Debug.Log($"Goblin {gameObject.name} tấn công worker {worker.name}!");
-            
-            // Goblin có thể ăn cắp tài nguyên trước khi giết worker
-            if (canStealResources && ResourceSystem.I != null)
-            {
-                StealRandomResource();
-            }
-            
-            Destroy(worker.gameObject);
+            StealRandomResource();
         }
+        
+        // Call base attack
+        base.PerformAttack();
     }
 
     protected virtual void StealRandomResource()
@@ -60,13 +51,21 @@ public class GoblinEnemy : BaseEnemy
             
             if (stealAmount > 0)
             {
-                ResourceSystem.I.TrySpend(randomType, stealAmount);
-                Debug.Log($"Goblin ăn cắp {stealAmount} {randomType.id}!");
+                // Create appropriate spending amounts based on resource type
+                int foodSpend = 0, woodSpend = 0, stoneSpend = 0;
+                if (randomType == ResourceSystem.I.foodType) foodSpend = stealAmount;
+                else if (randomType == ResourceSystem.I.woodType) woodSpend = stealAmount;
+                else if (randomType == ResourceSystem.I.stoneType) stoneSpend = stealAmount;
+                
+                if (ResourceSystem.I.TrySpend(foodSpend, woodSpend, stoneSpend))
+                {
+                    Debug.Log($"[Goblin] Stole {stealAmount} {randomType.id}!");
+                }
             }
         }
     }
 
-    protected override void Die()
+    public override void Die()
     {
         Debug.Log($"Goblin {gameObject.name} đã chết!");
         base.Die();

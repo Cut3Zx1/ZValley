@@ -5,6 +5,9 @@ public class DayNightCycle : MonoBehaviour
 {
     public static DayNightCycle I;
     
+    // Alias cho tương thích với các script khác
+    public static DayNightCycle Instance => I;
+    
     [Header("Day/Night Settings - TEST MODE")]
     public float dayDuration = 20f; // 20 giây = 1 ngày (test)
     public float nightDuration = 10f; // 10 giây = 1 đêm (test)
@@ -30,6 +33,19 @@ public class DayNightCycle : MonoBehaviour
     public System.Action OnDayStart;
     public System.Action OnNightStart;
     public System.Action<int> OnNewDay;
+    
+    // Event properties cho tương thích
+    public System.Action OnDayStarted
+    {
+        get => OnDayStart;
+        set => OnDayStart = value;
+    }
+    
+    public System.Action OnNightStarted
+    {
+        get => OnNightStart;
+        set => OnNightStart = value;
+    }
     
     private float totalCycleTime;
     private bool wasNight = false;
@@ -246,6 +262,11 @@ public class DayNightCycle : MonoBehaviour
         }
     }
     
+    public float GetTimePercent()
+    {
+        return timeProgress; // 0-1 progress in current phase
+    }
+    
     public void ForceNight()
     {
         currentTime = dayDuration;
@@ -256,6 +277,11 @@ public class DayNightCycle : MonoBehaviour
     {
         currentTime = 0f;
         Debug.Log("[DayNight] Forced to day!");
+    }
+    
+    public bool IsDay()
+    {
+        return !isNight;
     }
     
     void CreateGlobalLight()
@@ -281,26 +307,7 @@ public class DayNightCycle : MonoBehaviour
     
     void OnGUI()
     {
-        // Debug UI
-        GUILayout.BeginArea(new Rect(Screen.width - 250, 10, 240, 150));
-        GUILayout.Label("=== DAY/NIGHT CYCLE ===");
-        GUILayout.Label($"Time: {GetTimeString()}");
-        GUILayout.Label($"Day #{currentDay}");
-        GUILayout.Label($"Phase: {(isNight ? "🌙 NIGHT" : "☀️ DAY")}");
-        GUILayout.Label($"Progress: {timeProgress:P1}");
-        GUILayout.Label($"Fast Mode: {(fastTime ? "ON" : "OFF")} (Press T)");
-        GUILayout.Label($"Light: {(globalLight != null ? "OK" : "NULL")}");
-        
-        if (GUILayout.Button("Force Night (F)"))
-        {
-            ForceNight();
-        }
-        
-        if (GUILayout.Button("Force Day (G)"))
-        {
-            ForceDay();
-        }
-        
-        GUILayout.EndArea();
+        // Tạm thời disable toàn bộ OnGUI để tránh lỗi screen position
+        return;
     }
 }

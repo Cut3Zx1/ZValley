@@ -2,24 +2,24 @@
 
 public class ResourceNode : MonoBehaviour
 {
-    public ResourceTypeSO resourceType;  // loại resource (Food, Wood, Stone)
-    public int amount = 20;              // trữ lượng
-    public float gatherPerSec = 1f;      // mỗi giây hái được bao nhiêu
-    public float radius = 0.5f;          // bán kính đứng hái
+    public ResourceTypeSO resourceType;   // loại resource
+    public int amount = 20;               // tổng trữ lượng
+    public float gatherPerSec = 1f;       // hái được bao nhiêu mỗi giây
+    public float radius = 0.5f;           // bán kính để worker đứng
 
     public bool Depleted => amount <= 0;
 
-    // Worker gọi mỗi giây khi đang hái
-    public int GatherOneSecond()
+    public virtual int GatherOneSecond()
     {
         if (Depleted) return 0;
         int got = Mathf.Min(Mathf.CeilToInt(gatherPerSec), amount);
         amount -= got;
-        if (Depleted) gameObject.SetActive(false);   // hết thì disable
+        if (Depleted) gameObject.SetActive(false);   // hết thì ẩn đi
         return got;
     }
 
-    void OnDrawGizmosSelected()
+    // 🔥 phải để protected virtual để RockNode/TreeNode override hoặc gọi được
+    protected virtual void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, radius);

@@ -34,16 +34,23 @@ public class ResourceUI : MonoBehaviour
 
     void Redraw()
     {
-        if (!text || !resource) return;
+        if (!text || !resource) 
+        {
+            Debug.LogWarning($"[ResourceUI] Cannot redraw - Text: {text != null}, Resource: {resource != null}");
+            return;
+        }
 
         var sb = new StringBuilder();
+        Debug.Log("[ResourceUI] Redraw called!");
 
         // ============== In ra tài nguyên ==============
         for (int i = 0; i < Watch.Length; i++)
         {
             var t = Watch[i];
             if (!t) continue;
-            sb.Append(t.name).Append(": ").Append(resource.Get(t));
+            int amount = resource.Get(t);
+            sb.Append(t.name).Append(": ").Append(amount);
+            Debug.Log($"[ResourceUI] {t.name}: {amount}");
             if (i < Watch.Length - 1) sb.Append("   "); // khoảng trắng
         }
 
