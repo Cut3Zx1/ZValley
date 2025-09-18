@@ -1,205 +1,156 @@
 using UnityEngine;
-using System.Collections.Generic;
+using System.Collections;
 
 public class NightShelter : MonoBehaviour
 {
     public static NightShelter I;
 
-    [Header("Main Shelter (all workers share this)")]
-    public Transform mainHouse; // Gán trong Inspector
+    [Header("Main Shelter (all workers share)")]
+    public Transform mainHouse;                 // Kéo Warehouse.DropPoint
+
+    [Header("Settings")]
+    public float arriveDistance = 0.35f;
+    public float maxReturnTimePerWorker = 4f;
+    public float startDespawnDelay = 0.15f;
 
     [Header("Debug")]
     public bool showDebugInfo = true;
-    public bool forceShelterMode = false; // ép test ban đêm
+    public bool forceShelterMode = false;
 
-    private List<Worker> allWorkers = new List<Worker>();
-    private Dictionary<Worker, Transform> citizenShelters = new Dictionary<Worker, Transform>();
-    private bool isNightTime = false;
+    bool isNight;
+    Coroutine nightRoutine;
 
     void Awake()
     {
-        if (I != null && I != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        if (I != null && I != this) { Destroy(gameObject); return; }
         I = this;
     }
 
     void Start()
     {
-        SubscribeToDayNightCycle();
-        RefreshCitizenList();
+        if (mainHouse == null && Warehouse.I && Warehouse.I.dropPoint)
+            mainHouse = Warehouse.I.dropPoint;
+
+        if (DayNightCycle.I != null)
+        {
+            isNight = DayNightCycle.I.isNight;
+            DayNightCycle.I.OnNightStart += OnNight;
+            DayNightCycle.I.OnDayStart += OnDay;
+        }
     }
 
     void OnDestroy()
     {
         if (DayNightCycle.I != null)
         {
-            DayNightCycle.I.OnDayStart -= OnDayStarted;
-            DayNightCycle.I.OnNightStart -= OnNightStarted;
+            DayNightCycle.I.OnNightStart -= OnNight;
+            DayNightCycle.I.OnDayStart -= OnDay;
         }
     }
 
-    void Update()
-    {
-        if (Time.time % 5f < Time.deltaTime)
-        {
-            RefreshCitizenList();
-        }
+    // =============== Night / Day ===============
 
-        if (isNightTime || forceShelterMode)
-        {
-            HandleNightShelter();
-        }
+    void OnNight()
+    {
+        isNight = true;
+        if (nightRoutine != null) StopCoroutine(nightRoutine);
+        nightRoutine = StartCoroutine(ReturnThenDespawnAll());
+
+        if (showDebugInfo) Debug.Log("[NightShelter] 🌙 Night start → workers run to house then despawn.");
     }
 
-    private void SubscribeToDayNightCycle()
+    void OnDay()
     {
-        if (DayNightCycle.I != null)
-        {
-            DayNightCycle.I.OnDayStart += OnDayStarted;
-            DayNightCycle.I.OnNightStart += OnNightStarted;
-            isNightTime = DayNightCycle.I.isNight;
-        }
+        if (nightRoutine != null) { StopCoroutine(nightRoutine); nightRoutine = null; }
+
+        isNight = false;
+        if (showDebugInfo) Debug.Log("[NightShelter] 🌅 Day start → respawn workers.");
+
+        int target = PeopleSystem.I ? PeopleSystem.I.Population : 0;
+        if (target <= 0 || WorkerSpawner.I == null) return;
+
+        // Chọn điểm spawn
+        Transform point = WorkerSpawner.I.spawnPoint != null
+            ? WorkerSpawner.I.spawnPoint
+            : (mainHouse != null ? mainHouse : transform);
+
+        // Vì SpawnBatch bản hiện tại không có tham số exact,
+        // ta tạm set spawnRadius = 0 để spawn đúng tại DropPoint
+        float oldRadius = WorkerSpawner.I.spawnRadius;
+        WorkerSpawner.I.spawnRadius = 0f;
+        WorkerSpawner.I.SpawnBatch(target, point);
+        WorkerSpawner.I.spawnRadius = oldRadius;
     }
 
-    private void OnDayStarted()
-    {
-        isNightTime = false;
-        Debug.Log("[NightShelter] 🌅 Day started - Workers leave house");
-        ReleaseCitizensFromShelter();
-    }
-
-    private void OnNightStarted()
-    {
-        isNightTime = true;
-        Debug.Log("[NightShelter] 🌙 Night started - Workers go to shelter");
-        ForceCitizensToShelter();
-    }
-
-    private void RefreshCitizenList()
-    {
-        Worker[] workers = FindObjectsOfType<Worker>();
-        allWorkers.Clear();
-        allWorkers.AddRange(workers);
-
-        if (showDebugInfo)
-            Debug.Log($"[NightShelter] Found {allWorkers.Count} workers");
-    }
-
-    private void ForceCitizensToShelter()
+    IEnumerator ReturnThenDespawnAll()
     {
         if (mainHouse == null)
         {
-            Debug.LogError("[NightShelter] Main house not assigned!");
-            return;
+            if (Warehouse.I && Warehouse.I.dropPoint) mainHouse = Warehouse.I.dropPoint;
+            if (mainHouse == null) mainHouse = transform;
         }
 
-        foreach (var worker in allWorkers)
+        var workers = FindObjectsOfType<Worker>();
+        if (workers.Length == 0) yield break;
+
+        // Ra lệnh từng worker chạy về cửa
+        foreach (var w in workers)
         {
-            if (worker == null) continue;
-
-            citizenShelters[worker] = mainHouse;
-
-            worker.transform.position = mainHouse.position;
-            worker.gameObject.SetActive(false);
-
-            if (showDebugInfo)
-                Debug.Log($"[NightShelter] {worker.name} sheltered in {mainHouse.name}");
+            if (w == null) continue;
+            w.StopWorkingAndGoHome();
+            w.ForceGoTo(mainHouse.position);
         }
-    }
 
-    private void ReleaseCitizensFromShelter()
-    {
-        if (mainHouse == null) return;
-
-        foreach (var kvp in citizenShelters)
+        // Chờ tất cả tới cửa (hoặc timeout)
+        float deadline = Time.time + maxReturnTimePerWorker;
+        while (Time.time < deadline)
         {
-            Worker worker = kvp.Key;
-            if (worker == null) continue;
-
-            worker.transform.position = mainHouse.position + Vector3.up * 0.5f;
-            worker.gameObject.SetActive(true);
-
-            if (showDebugInfo)
-                Debug.Log($"[NightShelter] {worker.name} released at {worker.transform.position}");
+            bool allArrived = true;
+            foreach (var w in workers)
+            {
+                if (w == null) continue;
+                if (Vector2.Distance(w.transform.position, mainHouse.position) > arriveDistance)
+                {
+                    allArrived = false;
+                    break;
+                }
+            }
+            if (allArrived) break;
+            yield return null;
         }
 
-        citizenShelters.Clear();
+        yield return new WaitForSeconds(startDespawnDelay);
+
+        // Chỉ despawn khi vẫn là đêm
+        if (isNight && WorkerSpawner.I != null)
+            WorkerSpawner.I.DespawnAllWorkersNow();
+
+        nightRoutine = null;
     }
 
-    private void HandleNightShelter()
-    {
-        // do worker đã SetActive(false) nên không cần ép về
-    }
+    // =============== Public API (UI/Debug) ===============
 
-    // === PUBLIC API (giữ nguyên để các script khác gọi được) ===
-    public void ForceNightShelter()
-    {
-        forceShelterMode = true;
-        ForceCitizensToShelter();
-    }
-
-    public void ForceReleaseShelter()
-    {
-        forceShelterMode = false;
-        ReleaseCitizensFromShelter();
-    }
-
-    public void ForceShelterCitizens()
-    {
-        ForceNightShelter();
-    }
-
-    public bool IsNightTime()
-    {
-        return isNightTime || forceShelterMode;
-    }
+    public bool IsNightTime() => isNight || forceShelterMode;
 
     public int GetShelteredCitizenCount()
     {
-        return citizenShelters.Count;
+        return PeopleSystem.I ? PeopleSystem.I.Population : 0;
     }
 
-    public Transform GetCitizenShelter(Worker worker)
+    [ContextMenu("Force Night Shelter")]
+    public void ForceNightShelter()
     {
-        return citizenShelters.ContainsKey(worker) ? citizenShelters[worker] : null;
+        forceShelterMode = true;
+        OnNight();
     }
-    private void HideWorker(Worker worker)
+
+    [ContextMenu("Release from Shelter")]
+    public void ForceReleaseShelter()
     {
-        if (worker == null) return;
-
-        // Disable script
-        worker.enabled = false;
-
-        // Disable sprite renderer để biến mất
-        var sr = worker.GetComponent<SpriteRenderer>();
-        if (sr != null) sr.enabled = false;
-
-        // Disable collider để không va chạm
-        var col = worker.GetComponent<Collider2D>();
-        if (col != null) col.enabled = false;
+        forceShelterMode = false;
+        OnDay();
     }
 
-    private void ShowWorker(Worker worker, Transform doorPoint)
-    {
-        if (worker == null) return;
-
-        // Bật script lại
-        worker.enabled = true;
-
-        // Bật sprite renderer
-        var sr = worker.GetComponent<SpriteRenderer>();
-        if (sr != null) sr.enabled = true;
-
-        // Bật collider
-        var col = worker.GetComponent<Collider2D>();
-        if (col != null) col.enabled = true;
-
-        // Spawn lại ngay cửa nhà
-        if (doorPoint != null)
-            worker.transform.position = doorPoint.position;
-    }
-
+    public void ForceShelterCitizens() => ForceNightShelter();
+    public void ForceReleaseCitizens() => ForceReleaseShelter();
 }
