@@ -8202,7 +8202,7 @@ GameObject:
   - component: {fileID: 6087896025263975343}
   - component: {fileID: 5121229510045207842}
   m_Layer: 6
-  m_Name: Wall
+  m_Name: Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
