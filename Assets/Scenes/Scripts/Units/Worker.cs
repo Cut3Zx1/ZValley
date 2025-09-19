@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class Worker : MonoBehaviour
@@ -7,6 +8,11 @@ public class Worker : MonoBehaviour
     [Header("Movement / Carry")]
     public float moveSpeed = 4f;
     public int carryCap = 10;
+
+    [Header("Pathfinding")]
+    public Pathfinding pathfinder;   // Tham chiếu tới Pathfinding trong scene
+    private List<Node> currentPath;  // Đường đi hiện tại
+    private int pathIndex = 0;
 
     [Header("Debug / Compatibility")]
     public bool workAtNight = false; // chỉ để tương thích script debug cũ
@@ -22,6 +28,7 @@ public class Worker : MonoBehaviour
 
     void Start()
     {
+        if (!pathfinder) pathfinder = FindObjectOfType<Pathfinding>();
         goal = transform.position;
         FindNewTarget();
     }
@@ -32,6 +39,7 @@ public class Worker : MonoBehaviour
         if (rb) { rb.linearVelocity = Vector2.zero; rb.angularVelocity = 0f; }
         gathering = false;
         target = null;
+        currentPath = null;
     }
 
     void OnDestroy() { StopAllCoroutines(); }
@@ -52,35 +60,41 @@ public class Worker : MonoBehaviour
         StopAllCoroutines();
         gathering = false;
         target = null;
-        goal = worldPos;
+        SetNewGoal(worldPos);
     }
 
     void FixedUpdate()
     {
         if (!rb) return;
 
-        Vector2 pos = rb.position;
-        float arriveDist = 0.2f;
-
-        if (!gathering)
+        if (!gathering && currentPath != null && pathIndex < currentPath.Count)
         {
-            Vector2 to = goal - pos;
-            if (to.sqrMagnitude > arriveDist * arriveDist)
+            Vector2 pos = rb.position;
+            Vector2 targetPos = currentPath[pathIndex].position;
+            float arriveDist = 0.05f;
+
+            if (Vector2.Distance(pos, targetPos) > arriveDist)
             {
-                Vector2 dir = to.normalized;
+                Vector2 dir = (targetPos - pos).normalized;
                 rb.MovePosition(pos + dir * moveSpeed * Time.fixedDeltaTime);
+            }
+            else
+            {
+                pathIndex++;
             }
         }
 
+        // Đến resource node
         if (!gathering && target != null &&
-            Vector2.Distance(pos, (Vector2)target.transform.position) <= (target.radius + 0.05f))
+            Vector2.Distance(rb.position, (Vector2)target.transform.position) <= (target.radius + 0.05f))
         {
             StartCoroutine(GatherRoutine());
         }
 
+        // Đến Warehouse
         if (!gathering && target == null &&
             Warehouse.I != null && Warehouse.I.dropPoint != null &&
-            Vector2.Distance(pos, (Vector2)Warehouse.I.dropPoint.position) <= arriveDist)
+            Vector2.Distance(rb.position, (Vector2)Warehouse.I.dropPoint.position) <= 0.2f)
         {
             if (carrying > 0 && carryingType != null && ResourceSystem.I != null)
                 ResourceSystem.I.Add(carryingType, carrying);
@@ -89,9 +103,6 @@ public class Worker : MonoBehaviour
             carryingType = null;
             FindNewTarget();
         }
-
-        if (!gathering && target == null && (goal == (Vector2)transform.position))
-            FindNewTarget();
     }
 
     IEnumerator GatherRoutine()
@@ -121,9 +132,9 @@ public class Worker : MonoBehaviour
     void GoHome()
     {
         if (Warehouse.I != null && Warehouse.I.dropPoint != null)
-            goal = Warehouse.I.dropPoint.position;
+            SetNewGoal(Warehouse.I.dropPoint.position);
         else
-            goal = transform.position;
+            SetNewGoal(transform.position);
     }
 
     void FindNewTarget()
@@ -140,8 +151,29 @@ public class Worker : MonoBehaviour
             if (d < best) { best = d; pick = n; }
         }
 
-        if (pick != null) { target = pick; goal = target.transform.position; }
-        else { GoHome(); }
+        if (pick != null)
+        {
+            target = pick;
+            SetNewGoal(target.transform.position);
+        }
+        else
+        {
+            GoHome();
+        }
+    }
+
+    void SetNewGoal(Vector2 newGoal)
+    {
+        goal = newGoal;
+        if (pathfinder != null)
+        {
+            currentPath = pathfinder.FindPath(transform.position, goal);
+            pathIndex = 0;
+        }
+        else
+        {
+            currentPath = null;
+        }
     }
 
     public bool IsBusy => gathering || target != null;
