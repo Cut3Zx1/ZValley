@@ -78,8 +78,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -44025399
-  m_SortingLayer: 2
+  m_SortingLayerID: -105541197
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b,
     type: 3}
@@ -134,4 +134,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Worker
   moveSpeed: 3
   carryCap: 6
+  pathfinder: {fileID: 0}
   workAtNight: 1

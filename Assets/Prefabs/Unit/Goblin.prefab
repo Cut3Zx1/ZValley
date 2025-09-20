@@ -13,8 +13,6 @@ GameObject:
   - component: {fileID: 7378472606581199921}
   - component: {fileID: 7950213090366666422}
   - component: {fileID: 5302415849584978560}
-  - component: {fileID: 7300530979077651108}
-  - component: {fileID: 4171251630005289751}
   m_Layer: 0
   m_Name: Goblin
   m_TagString: Untagged
@@ -178,38 +176,10 @@ MonoBehaviour:
   attackCooldown: 2
   patrolRadius: 3
   idleTime: 2
+  wallPriority: 0
+  defenderPriority: 1
+  workerPriority: 2
+  onlyActiveAtNight: 1
+  nightAggression: 1.5
   canStealResources: 1
   stolenResourceAmount: 5
---- !u!114 &7300530979077651108
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6911405421589111677}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5e845ba867cdcce408c7bf68d1dc3e43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyClickHandler
-  clickDamage: 25
-  clickCooldown: 0.5
-  hoverColor: {r: 1, g: 0, b: 0, a: 1}
-  clickColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
---- !u!114 &4171251630005289751
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6911405421589111677}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e9e16e31a720fb34fbb1118162e8d54e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
-  healthBarCanvas: {fileID: 0}
-  healthBarFill: {fileID: 0}
-  healthBarObject: {fileID: 0}
-  yOffset: 1
-  hideWhenFullHealth: 1
