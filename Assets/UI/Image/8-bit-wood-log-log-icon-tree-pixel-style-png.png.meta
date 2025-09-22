@@ -1,0 +1,468 @@
+fileFormatVersion: 2
+guid: 95f8253dfc8c57c4f977aae594af39d8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4986349030306610255
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_0
+  - first:
+      213: -7692731007116954867
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_1
+  - first:
+      213: 5329234970946865977
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_2
+  - first:
+      213: 4329072360567853413
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_3
+  - first:
+      213: -7448923940085992486
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_4
+  - first:
+      213: 936137978777164739
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_5
+  - first:
+      213: -4950112740620452304
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_6
+  - first:
+      213: -5867021456163473784
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_7
+  - first:
+      213: 667049128578234328
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_8
+  - first:
+      213: 9195721571879309703
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_9
+  - first:
+      213: 8619116008189061115
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_10
+  - first:
+      213: 8209006866727759806
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_11
+  - first:
+      213: 6042093011107323925
+    second: 8-bit-wood-log-log-icon-tree-pixel-style-png_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 940
+        width: 179
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b3067ac9fdeccab0800000000000000
+      internalID: -4986349030306610255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_1
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 929
+        width: 101
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d03392828eded3590800000000000000
+      internalID: -7692731007116954867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_2
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 940
+        width: 253
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93b80e778fe35f940800000000000000
+      internalID: 5329234970946865977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_3
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 929
+        width: 79
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 561db922064f31c30800000000000000
+      internalID: 4329072360567853413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_4
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 696
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad37540842b10a890800000000000000
+      internalID: -7448923940085992486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_5
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 707
+        width: 265
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cbd3c52884ddfc00800000000000000
+      internalID: 936137978777164739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_6
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 696
+        width: 100
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03ebe2170baad4bb0800000000000000
+      internalID: -4950112740620452304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_7
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 707
+        width: 247
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 886f7c70217249ea0800000000000000
+      internalID: -5867021456163473784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 228
+        width: 980
+        height: 469
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7b3a4f5a5d14900800000000000000
+      internalID: 667049128578234328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 6
+        width: 183
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78153417c04cd9f70800000000000000
+      internalID: 9195721571879309703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_10
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 0
+        width: 101
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf7edf9e7504d9770800000000000000
+      internalID: 8619116008189061115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_11
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 6
+        width: 265
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebfec0a80404ce170800000000000000
+      internalID: 8209006866727759806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 8-bit-wood-log-log-icon-tree-pixel-style-png_12
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 0
+        width: 79
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5102ceac493d9d350800000000000000
+      internalID: 6042093011107323925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      8-bit-wood-log-log-icon-tree-pixel-style-png_0: -4986349030306610255
+      8-bit-wood-log-log-icon-tree-pixel-style-png_1: -7692731007116954867
+      8-bit-wood-log-log-icon-tree-pixel-style-png_10: 8619116008189061115
+      8-bit-wood-log-log-icon-tree-pixel-style-png_11: 8209006866727759806
+      8-bit-wood-log-log-icon-tree-pixel-style-png_12: 6042093011107323925
+      8-bit-wood-log-log-icon-tree-pixel-style-png_2: 5329234970946865977
+      8-bit-wood-log-log-icon-tree-pixel-style-png_3: 4329072360567853413
+      8-bit-wood-log-log-icon-tree-pixel-style-png_4: -7448923940085992486
+      8-bit-wood-log-log-icon-tree-pixel-style-png_5: 936137978777164739
+      8-bit-wood-log-log-icon-tree-pixel-style-png_6: -4950112740620452304
+      8-bit-wood-log-log-icon-tree-pixel-style-png_7: -5867021456163473784
+      8-bit-wood-log-log-icon-tree-pixel-style-png_8: 667049128578234328
+      8-bit-wood-log-log-icon-tree-pixel-style-png_9: 9195721571879309703
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

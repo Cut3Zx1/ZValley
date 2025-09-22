@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7378472606581199921}
   - component: {fileID: 7950213090366666422}
   - component: {fileID: 5302415849584978560}
+  - component: {fileID: 1414600169974295773}
   m_Layer: 0
   m_Name: Goblin
   m_TagString: Untagged
@@ -170,16 +171,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GoblinEnemy
   maxHealth: 50
   moveSpeed: 2
-  detectionRange: 5
   attackRange: 0.5
   attackDamage: 10
   attackCooldown: 2
-  patrolRadius: 3
-  idleTime: 2
-  wallPriority: 0
-  defenderPriority: 1
-  workerPriority: 2
-  onlyActiveAtNight: 1
-  nightAggression: 1.5
   canStealResources: 1
   stolenResourceAmount: 5
+--- !u!114 &1414600169974295773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6911405421589111677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fe06ac02589ee745a4d7bbf3d5f4936, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  pathfinder: {fileID: 0}
+  speed: 3.5
+  repathInterval: 1
+  arriveDistance: 0.1
+  attackRange: 1.2
+  attackInterval: 1.5
+  damage: 10
