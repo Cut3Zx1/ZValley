@@ -17,9 +17,12 @@ public class WallHealth : MonoBehaviour
     public Image fillImage;
     public GameManager gameManager;
 
+    // 🔔 Event khi bị attack
+    public delegate void WallAttackedHandler(EnemyController enemy);
+    public event WallAttackedHandler OnWallAttacked;
+
     void Awake()
     {
-        // Nếu chưa gán, cố gắng tự tìm
         if (!gameManager) gameManager = FindObjectOfType<GameManager>();
     }
 
@@ -30,20 +33,22 @@ public class WallHealth : MonoBehaviour
     }
 
     /// <summary>Gọi khi quái gây sát thương.</summary>
-    public void TakeDamage(int rawDamage)
+    public void TakeDamage(int rawDamage, EnemyController attacker = null)
     {
         if (rawDamage <= 0 || currentHP <= 0) return;
 
         int finalDamage = Mathf.Max(1, Mathf.RoundToInt(rawDamage / Mathf.Max(1f, defenseMultiplier)));
         currentHP = Mathf.Clamp(currentHP - finalDamage, 0, maxHP);
 
-        Debug.Log($"[Wall] Took {finalDamage} dmg (raw {rawDamage}) -> {currentHP}/{maxHP}");
+        Debug.Log($"[Wall] 🧱 Bị {attacker?.name ?? "???"} đánh {finalDamage} dmg (raw {rawDamage}) -> {currentHP}/{maxHP}");
         UpdateHealthBar();
+
+        // Gửi event cho Defender
+        if (attacker != null) OnWallAttacked?.Invoke(attacker);
 
         if (currentHP <= 0) Die();
     }
 
-    /// <summary>Hồi máu (không vượt quá maxHP).</summary>
     public void Heal(int amount)
     {
         if (amount <= 0 || currentHP <= 0) return;
@@ -51,7 +56,6 @@ public class WallHealth : MonoBehaviour
         UpdateHealthBar();
     }
 
-    /// <summary>Nâng cấp tường: tăng level, maxHP, defense.</summary>
     public void Upgrade(int addMaxHP = 50, float addDefense = 0.5f)
     {
         level++;
@@ -63,7 +67,6 @@ public class WallHealth : MonoBehaviour
         UpdateHealthBar();
     }
 
-    /// <summary>Đặt lại maxHP và hồi đầy.</summary>
     public void SetMaxHP(int newMax)
     {
         maxHP = Mathf.Max(1, newMax);
@@ -73,7 +76,7 @@ public class WallHealth : MonoBehaviour
 
     void Die()
     {
-        Debug.Log("[Wall] Destroyed -> GAME OVER");
+        Debug.Log("[Wall] 💀 Destroyed -> GAME OVER");
         if (gameManager) gameManager.GameOver();
     }
 

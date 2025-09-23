@@ -2,18 +2,17 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(Collider2D))]
 public class EnemyController : MonoBehaviour
 {
     [Header("Pathfinding")]
     public Pathfinding pathfinder;
     public float speed = 3.5f;
     public float repathInterval = 1f;
-    public float arriveDistance = 0.1f;
+    public float arriveDistance = 0.35f;   // nới nhẹ để coi như đã đứng vào point
 
     [Header("Combat")]
-    public float attackRange = 1.2f;
-    public float attackInterval = 1.5f;
+    public float attackRange = 0.9f;       // tăng nhẹ (tùy map/collider), có thể 0.8–1.2
+    public float attackInterval = 1.2f;
     public int damage = 10;
 
     private Rigidbody2D rb;
@@ -25,84 +24,96 @@ public class EnemyController : MonoBehaviour
     private Transform attackPoint;
     private AttackPoint reservedPoint;
     private WallHealth wallHealth;
+    private Collider2D wallCol;
+
+    // Debug
+    private Vector2 dbgClosest;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0; // top-down nên tắt gravity
+        rb.gravityScale = 0;
 
-        if (!pathfinder) pathfinder = FindObjectOfType<Pathfinding>();
-        wallHealth = FindObjectOfType<WallHealth>();
+        if (!pathfinder) pathfinder = FindFirstObjectByType<Pathfinding>();
+        wallHealth = FindFirstObjectByType<WallHealth>();
+        if (wallHealth) wallCol = wallHealth.GetComponent<Collider2D>();
 
-        // 🔎 Chọn AttackPoint gần nhất còn trống
-        AttackPoint[] points = FindObjectsOfType<AttackPoint>();
+        // Chọn AttackPoint gần nhất còn trống
+        var points = FindObjectsByType<AttackPoint>(FindObjectsSortMode.None);
         if (points.Length > 0)
         {
-            float minDist = Mathf.Infinity;
-            AttackPoint nearest = null;
-            foreach (AttackPoint p in points)
+            float min = Mathf.Infinity;
+            AttackPoint best = null;
+            foreach (var p in points)
             {
-                if (!p.IsAvailable) continue; // bỏ qua điểm đã bị chiếm
-
+                if (!p.IsAvailable) continue;
                 float d = Vector2.Distance(transform.position, p.transform.position);
-                if (d < minDist)
-                {
-                    minDist = d;
-                    nearest = p;
-                }
+                if (d < min) { min = d; best = p; }
             }
 
-            if (nearest != null)
+            if (best)
             {
-                attackPoint = nearest.transform;
-                reservedPoint = nearest;
-                reservedPoint.Reserve(this); // giữ chỗ
+                attackPoint = best.transform;
+                reservedPoint = best;
+                reservedPoint.Reserve(this);
                 RequestPath();
             }
             else
             {
-                Debug.LogWarning("[Enemy] Không còn AttackPoint nào trống!");
+                Debug.LogWarning("[Enemy] Không còn AttackPoint trống.");
             }
         }
         else
         {
-            Debug.LogError("[Enemy] Không tìm thấy AttackPoint nào trong scene!");
+            Debug.LogError("[Enemy] Không thấy AttackPoint nào trong scene.");
         }
     }
 
     void Update()
     {
-        if (!attackPoint || !wallHealth) return;
+        if (!attackPoint || !wallHealth || !wallCol) return;
 
-        // Kiểm tra nếu đã tới AttackPoint
-        float distToPoint = Vector2.Distance(transform.position, attackPoint.position);
-        if (distToPoint <= arriveDistance)
+        // Đã tới AttackPoint? (path xong hoặc khoảng cách đủ gần)
+        bool reachedPoint = (path != null && pathIndex >= path.Count) ||
+                            (Vector2.Distance(transform.position, attackPoint.position) <= arriveDistance);
+
+        if (!reachedPoint)
         {
-            rb.linearVelocity = Vector2.zero;
-
-            // Nếu trong tầm đánh tường
-            float distToWall = Vector2.Distance(transform.position, wallHealth.transform.position);
-            if (distToWall <= attackRange)
+            // Chưa tới → tiếp tục đi path
+            repathTimer += Time.deltaTime;
+            if (repathTimer >= repathInterval)
             {
-                TryAttack();
+                repathTimer = 0f;
+                RequestPath();
             }
+            FollowPath();
             return;
         }
 
-        // Đi path
-        repathTimer += Time.deltaTime;
-        if (repathTimer >= repathInterval)
+        // Đã tới point → đứng yên & kiểm tra tường
+        rb.linearVelocity = Vector2.zero;
+
+        // Dùng collider của tường để lấy điểm gần nhất
+        dbgClosest = wallCol.ClosestPoint(transform.position);
+        float distToWall = Vector2.Distance(transform.position, dbgClosest);
+
+        // Nếu hơi xa (do cell/grid) kề thêm nửa bước cho chắc
+        if (distToWall > attackRange * 0.95f && distToWall < attackRange * 1.5f)
         {
-            repathTimer = 0;
-            RequestPath();
+            Vector2 dir = (dbgClosest - (Vector2)transform.position).normalized;
+            rb.MovePosition(rb.position + dir * (speed * 0.5f * Time.deltaTime)); // lách nhẹ
+            return;
         }
 
-        FollowPath();
+        if (distToWall <= attackRange)
+        {
+            TryAttack();
+        }
     }
 
     void RequestPath()
     {
-        if (pathfinder == null || attackPoint == null) return;
+        if (!pathfinder || !attackPoint) return;
         path = pathfinder.FindPath(transform.position, attackPoint.position);
         pathIndex = 0;
     }
@@ -116,12 +127,11 @@ public class EnemyController : MonoBehaviour
         }
 
         Vector2 targetPos = path[pathIndex].position;
-        Vector2 dir = (targetPos - (Vector2)transform.position);
+        Vector2 to = targetPos - (Vector2)transform.position;
 
-        if (dir.magnitude > arriveDistance)
+        if (to.magnitude > arriveDistance)
         {
-            dir.Normalize();
-            rb.linearVelocity = dir * speed;
+            rb.linearVelocity = to.normalized * speed;
         }
         else
         {
@@ -131,26 +141,35 @@ public class EnemyController : MonoBehaviour
 
     void TryAttack()
     {
-        if (Time.time - lastAttackTime >= attackInterval)
-        {
-            wallHealth.TakeDamage(damage);
-            lastAttackTime = Time.time;
-            Debug.Log($"[Enemy] Attack wall → {damage} dmg");
-        }
+        if (Time.time - lastAttackTime < attackInterval) return;
+
+        wallHealth.TakeDamage(damage);
+        lastAttackTime = Time.time;
+        Debug.Log($"⚔ [Enemy] {name} attack wall → {damage} dmg | dist={Vector2.Distance(transform.position, dbgClosest):0.00}");
     }
 
     void OnDestroy()
     {
-        // giải phóng AttackPoint khi enemy bị xoá/chết
-        if (reservedPoint != null)
-        {
-            reservedPoint.Release(this);
-        }
+        if (reservedPoint != null) reservedPoint.Release(this);
     }
 
     void OnDrawGizmosSelected()
     {
+        // Vẽ line tới điểm gần nhất trên tường cho dễ debug
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, attackRange);
+        Gizmos.DrawWireSphere(transform.position, 0.15f);
+        if (wallCol)
+        {
+            Vector2 c = wallCol.ClosestPoint(transform.position);
+            Gizmos.DrawLine(transform.position, c);
+            Gizmos.DrawWireSphere(c, 0.1f);
+        }
+
+        // Vẽ vòng attack quanh AttackPoint
+        if (attackPoint)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(attackPoint.position, attackRange);
+        }
     }
 }

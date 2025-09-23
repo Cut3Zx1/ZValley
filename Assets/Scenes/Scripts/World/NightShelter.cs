@@ -1,17 +1,24 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class NightShelter : MonoBehaviour
 {
     public static NightShelter I;
 
     [Header("Main Shelter (all workers share)")]
-    public Transform mainHouse;                 // Kéo Warehouse.DropPoint
+    public Transform mainHouse;   // DropPoint
 
     [Header("Settings")]
     public float arriveDistance = 0.35f;
     public float maxReturnTimePerWorker = 4f;
     public float startDespawnDelay = 0.15f;
+
+    [Header("Defense")]
+    public Defender defenderPrefab;
+    public Pathfinding pathfinding;
+    public List<Transform> defenseSpots = new List<Transform>();
+    private List<Defender> activeDefenders = new List<Defender>();
 
     [Header("Debug")]
     public bool showDebugInfo = true;
@@ -28,9 +35,6 @@ public class NightShelter : MonoBehaviour
 
     void Start()
     {
-        if (mainHouse == null && Warehouse.I && Warehouse.I.dropPoint)
-            mainHouse = Warehouse.I.dropPoint;
-
         if (DayNightCycle.I != null)
         {
             isNight = DayNightCycle.I.isNight;
@@ -48,68 +52,38 @@ public class NightShelter : MonoBehaviour
         }
     }
 
-    // =============== Night / Day ===============
-
+    // ================= NIGHT =================
     void OnNight()
     {
         isNight = true;
+
         if (nightRoutine != null) StopCoroutine(nightRoutine);
-        nightRoutine = StartCoroutine(ReturnThenDespawnAll());
+        nightRoutine = StartCoroutine(NightRoutine());
 
-        if (showDebugInfo) Debug.Log("[NightShelter] 🌙 Night start → workers run to house then despawn.");
+        if (showDebugInfo) Debug.Log("[NightShelter] 🌙 Night start!");
     }
 
-    void OnDay()
+    IEnumerator NightRoutine()
     {
-        if (nightRoutine != null) { StopCoroutine(nightRoutine); nightRoutine = null; }
-
-        isNight = false;
-        if (showDebugInfo) Debug.Log("[NightShelter] 🌅 Day start → respawn workers.");
-
-        int target = PeopleSystem.I ? PeopleSystem.I.Population : 0;
-        if (target <= 0 || WorkerSpawner.I == null) return;
-
-        // Chọn điểm spawn
-        Transform point = WorkerSpawner.I.spawnPoint != null
-            ? WorkerSpawner.I.spawnPoint
-            : (mainHouse != null ? mainHouse : transform);
-
-        // Vì SpawnBatch bản hiện tại không có tham số exact,
-        // ta tạm set spawnRadius = 0 để spawn đúng tại DropPoint
-        float oldRadius = WorkerSpawner.I.spawnRadius;
-        WorkerSpawner.I.spawnRadius = 0f;
-        WorkerSpawner.I.SpawnBatch(target, point);
-        WorkerSpawner.I.spawnRadius = oldRadius;
-    }
-
-    IEnumerator ReturnThenDespawnAll()
-    {
-        if (mainHouse == null)
-        {
-            if (Warehouse.I && Warehouse.I.dropPoint) mainHouse = Warehouse.I.dropPoint;
-            if (mainHouse == null) mainHouse = transform;
-        }
-
+        // 1. Gọi tất cả worker về nhà
         var workers = FindObjectsOfType<Worker>();
-        if (workers.Length == 0) yield break;
-
-        // Ra lệnh từng worker chạy về cửa
         foreach (var w in workers)
         {
-            if (w == null) continue;
-            w.StopWorkingAndGoHome();
-            w.ForceGoTo(mainHouse.position);
+            if (w != null)
+            {
+                w.StopWorkingAndGoHome();
+                w.ForceGoTo(mainHouse.position);
+            }
         }
 
-        // Chờ tất cả tới cửa (hoặc timeout)
+        // 2. Chờ tất cả tới DropPoint hoặc timeout
         float deadline = Time.time + maxReturnTimePerWorker;
         while (Time.time < deadline)
         {
             bool allArrived = true;
             foreach (var w in workers)
             {
-                if (w == null) continue;
-                if (Vector2.Distance(w.transform.position, mainHouse.position) > arriveDistance)
+                if (w != null && !w.HasReachedHome)
                 {
                     allArrived = false;
                     break;
@@ -121,21 +95,86 @@ public class NightShelter : MonoBehaviour
 
         yield return new WaitForSeconds(startDespawnDelay);
 
-        // Chỉ despawn khi vẫn là đêm
-        if (isNight && WorkerSpawner.I != null)
-            WorkerSpawner.I.DespawnAllWorkersNow();
+        // 3. Ẩn workers khi đã về nhà
+        foreach (var w in workers)
+        {
+            if (w != null && w.HasReachedHome)
+                w.gameObject.SetActive(false);
+        }
+
+        // 4. Spawn defenders từ nhà, chạy ra defenseSpot
+        activeDefenders.Clear();
+        int count = Mathf.Min(defenseSpots.Count, 4);
+        for (int i = 0; i < count; i++)
+        {
+            var def = Instantiate(defenderPrefab, mainHouse.position, Quaternion.identity);
+            def.Init(defenseSpots[i], pathfinding, mainHouse);
+            activeDefenders.Add(def);
+
+            yield return new WaitForSeconds(0.2f); // delay nhỏ cho từng con chạy ra
+        }
 
         nightRoutine = null;
     }
 
-    // =============== Public API (UI/Debug) ===============
-
-    public bool IsNightTime() => isNight || forceShelterMode;
-
-    public int GetShelteredCitizenCount()
+    // ================= DAY =================
+    void OnDay()
     {
-        return PeopleSystem.I ? PeopleSystem.I.Population : 0;
+        isNight = false;
+
+        if (nightRoutine != null) { StopCoroutine(nightRoutine); nightRoutine = null; }
+
+        if (showDebugInfo) Debug.Log("[NightShelter] 🌅 Day start → despawn defenders + respawn workers.");
+
+        StartCoroutine(ReturnThenDespawnDefenders());
+
+        // Respawn workers từ nhà
+        var workers = FindObjectsOfType<Worker>(true); // include inactive
+        foreach (var w in workers)
+        {
+            if (w != null)
+            {
+                w.transform.position = mainHouse.position; // xuất hiện lại ở nhà
+                w.gameObject.SetActive(true);
+                w.ReleaseFromHome();  // reset flag
+            }
+        }
     }
+
+    IEnumerator ReturnThenDespawnDefenders()
+    {
+        foreach (var def in activeDefenders)
+        {
+            if (def != null) def.GoHome();
+        }
+
+        float deadline = Time.time + maxReturnTimePerWorker;
+        while (Time.time < deadline)
+        {
+            bool allArrived = true;
+            foreach (var def in activeDefenders)
+            {
+                if (def != null && !def.HasReachedHome())
+                {
+                    allArrived = false;
+                    break;
+                }
+            }
+            if (allArrived) break;
+            yield return null;
+        }
+
+        yield return new WaitForSeconds(startDespawnDelay);
+
+        foreach (var def in activeDefenders)
+        {
+            if (def != null) Destroy(def.gameObject);
+        }
+        activeDefenders.Clear();
+    }
+
+    // ================= Public API =================
+    public bool IsNightTime() => isNight || forceShelterMode;
 
     [ContextMenu("Force Night Shelter")]
     public void ForceNightShelter()
@@ -150,7 +189,4 @@ public class NightShelter : MonoBehaviour
         forceShelterMode = false;
         OnDay();
     }
-
-    public void ForceShelterCitizens() => ForceNightShelter();
-    public void ForceReleaseCitizens() => ForceReleaseShelter();
 }
