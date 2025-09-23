@@ -10,6 +10,13 @@ public class ResourceUI : MonoBehaviour
     [Header("Hiển thị thời gian/ngày/đêm")]
     public TMP_Text timeText;
 
+    [Header("Icon trạng thái ngày/đêm")]
+    public UnityEngine.UI.Image statusIcon;
+    public Sprite dayIcon;
+    public Sprite nightIcon;
+
+    private bool lastIsNight = false;
+
     void Update()
     {
         if (ResourceSystem.I != null)
@@ -25,6 +32,26 @@ public class ResourceUI : MonoBehaviour
         {
             string timeStr = DayNightCycle.I.GetTimeString();
             timeText.text = $"Thời gian: {timeStr}";
+
+            // Đổi icon trạng thái ngày/đêm
+            bool isNight = DayNightCycle.I.isNight;
+            if (statusIcon != null && dayIcon != null && nightIcon != null)
+            {
+                if (isNight != lastIsNight)
+                {
+                    statusIcon.sprite = isNight ? nightIcon : dayIcon;
+                    // Đổi kích thước icon
+                    RectTransform rt = statusIcon.GetComponent<RectTransform>();
+                    if (rt != null)
+                    {
+                        if (isNight)
+                            rt.sizeDelta = new Vector2(20, 30);
+                        else
+                            rt.sizeDelta = new Vector2(60, 60);
+                    }
+                    lastIsNight = isNight;
+                }
+            }
         }
     }
 

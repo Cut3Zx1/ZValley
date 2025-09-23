@@ -36,12 +36,16 @@ public class UIControl : MonoBehaviour
         {
             bool toolUIActive = toolUI != null && toolUI.activeSelf;
             bool contructorUIActive = contructorUI != null && contructorUI.activeSelf;
-            if (toolUIActive || contructorUIActive)
+            bool characterUIActive = characterUI != null && characterUI.activeSelf;
+
+            if (toolUIActive || contructorUIActive || characterUIActive)
             {
                 if (toolUIActive)
                     toolUI.SetActive(false);
                 if (contructorUIActive)
                     contructorUI.SetActive(false);
+                if (characterUIActive)
+                    characterUI.SetActive(false);
                 if (gametoolUI != null)
                     gametoolUI.SetActive(true);
             }
@@ -138,12 +142,16 @@ public class UIControl : MonoBehaviour
         if (gameOverUI != null)
             gameOverUI.SetActive(true);
         Time.timeScale = 0;
+
     }
     public void HideGameOverUI()
     {
         if (gameOverUI != null)
             gameOverUI.SetActive(false);
         Time.timeScale = 1;
+        // Reset lại scene hiện tại
+        var currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(currentScene);
     }
 
     // Bật/tắt GametoolUI
